@@ -9,7 +9,7 @@
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, by); else by();
   }
   // ---------- ten chairs
-  var S = $('.seats.ten');
+  var S = $('.seats');
   if (S) {
     var A = $$('.cards article', S), T = $$('.tabs a', S), sit = function (id, keep) {
       var a = A.filter(function (x) { return x.id === id; })[0] || A[0], c = a.dataset.c;
@@ -18,7 +18,7 @@
     };
     T.forEach(function (t) { t.addEventListener('click', function (e) { e.preventDefault(); sit(t.getAttribute('href').slice(1), true); }); });
     $$('.hs', S).forEach(function (h) { h.addEventListener('click', function () { var a = A.filter(function (x) { return x.dataset.c === h.dataset.c; })[0]; if (a) sit(a.id, true); }); });
-    var at = location.hash.slice(1); sit(at || 'wheel'); if (A.some(function (a) { return a.id === at; })) S.scrollIntoView();
+    var at = location.hash.slice(1); sit(at || 'armchair'); if (A.some(function (a) { return a.id === at; })) S.scrollIntoView();
   }
   // ---------- 36 lines
   var life = $('#life');

@@ -25,11 +25,4 @@
   if (born) setInterval(function () { born.textContent = fmt.format(Math.floor((Date.now() - t0) / 1000 * 132.6e6 / 31556952)); }, 240);
   // parts that end on a date
   $$('[data-until]').forEach(function (x) { if (Date.now() > Date.parse(x.dataset.until)) { x.hidden = true; var a = x.nextElementSibling; if (a && 'after' in a.dataset) a.hidden = false; } });
-  // the table from above: a chair and its reason light up together
-  var S = $('.seats:not(.ten)');
-  if (S) {
-    var on = function (c) { $$('.hs', S).forEach(function (h) { h.classList.toggle('on', c !== null && (h.dataset.c === c || (c === '1' && h.dataset.c === '2'))); }); };
-    $$('li[data-c]', S).forEach(function (l) { ['mouseenter', 'focusin'].forEach(function (k) { l.addEventListener(k, function () { on(l.dataset.c); }); }); ['mouseleave', 'focusout'].forEach(function (k) { l.addEventListener(k, function () { on(null); }); }); });
-    $$('.hs', S).forEach(function (h) { var c = h.dataset.c === '2' ? '1' : h.dataset.c, a = $('li[data-c="' + c + '"] a', S); h.addEventListener('mouseenter', function () { on(c); a.style.textDecoration = 'underline'; }); h.addEventListener('mouseleave', function () { on(null); a.style.textDecoration = ''; }); h.addEventListener('click', function () { a.click(); }); });
-  }
 })();
