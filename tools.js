@@ -33,7 +33,8 @@
   if (life) {
     var L = $$('li[data-st]', life);
     $$('.flt .chip').forEach(function (c) { c.addEventListener('click', function () { var f = c.dataset.f.split(':'); $$('.flt .chip').forEach(function (x) { x.setAttribute('aria-pressed', x === c); }); L.forEach(function (l) { l.hidden = !!f[1] && l.dataset[f[0]].split(' ').indexOf(f[1]) < 0; }); }); });
-    var go = function () { var d = document.getElementById(location.hash.slice(1)); if (d && d.tagName === 'DETAILS') { d.open = true; d.scrollIntoView({ block: 'center' }); } }; go(); addEventListener('hashchange', go);
+    var go = function () { var d = document.getElementById(location.hash.slice(1)); if (d && d.tagName === 'DETAILS') { if (d.closest('li').hidden) $('.flt .chip').click(); d.open = true; d.scrollIntoView({ block: 'center' }); } }; go(); addEventListener('hashchange', go);
+    $$('.les a').forEach(function (a) { a.addEventListener('click', function () { setTimeout(go); }); });
   }
   // ---------- a text from tested parts
   var cl = $('#cl');
@@ -47,8 +48,16 @@
     var draw = function () {
       var P = on(); $('#none').hidden = P.length > 0; cl.textContent = '';
       P.forEach(function (p) { var li = document.createElement('li'), a = document.createElement('p'), b = document.createElement('p'), u = document.createElement('a'); a.textContent = p.c; b.className = 'w'; b.textContent = 'It has worked: ' + p.w + ' But: ' + p.l + ' '; u.href = p.u; u.textContent = p.s; u.rel = 'noopener'; b.appendChild(u); li.appendChild(a); li.appendChild(b); cl.appendChild(li); });
-      put(P.length ? '?with=' + P.map(function (p) { return p.id; }).join(',') : '');
+      put(P.length ? '?with=' + P.map(function (p) { return p.id; }).join(',') : ''); post();
     };
+    // The email holds the rules only. Some email programs cut a link after 2,000 signs, so a longer text is copied and pasted instead.
+    var by = $('#byml'), post = function () {
+      var P = on(), n = first(), enc = encodeURIComponent, h = 'mailto:?subject=' + enc('An agreement' + (what.value.trim() ? ': ' + what.value.trim() : '')) + '&body=', t = '', end = (P.length ? 'Where these rules have worked and what went wrong: ' + base + 'build?with=' + P.map(function (p) { return p.id; }).join(',') : 'Made with ' + base + 'build') + '\n\nBefore anyone signs, a lawyer has to read this text.\n';
+      if (who.value.trim()) t += 'Between: ' + who.value.trim() + '\n'; if (what.value.trim()) t += 'About: ' + what.value.trim() + '\n'; if (t) t += '\n'; if (n) t += '1. ' + act.value.trim() + '\n\n';
+      P.forEach(function (p, i) { t += (i + 1 + n) + '. ' + p.c + '\n\n'; });
+      var long = (h + enc(t + end)).length > 1900; by.dataset.long = long ? '1' : ''; by.href = h + enc(long ? 'Please paste the text here. It has been copied for you.\n\n' + end : t + end);
+    };
+    [who, what, act].forEach(function (f) { f.addEventListener('input', post); }); by.addEventListener('click', function () { if (by.dataset.long) copy(text(), by); });
     var text = function () {
       var t = 'An agreement\n'; if (who.value) t += '\nBetween: ' + who.value; if (what.value) t += '\nAbout: ' + what.value; t += '\n'; if (first()) t += '\n1. ' + act.value.trim() + '\n';
       on().forEach(function (p, i) { t += '\n' + (i + 1 + first()) + '. ' + p.c + '\n   It has worked: ' + p.w + '\n   But: ' + p.l + '\n   Source: ' + p.u + '\n'; });
@@ -66,6 +75,19 @@
       save(['\ufeff' + h], 'application/msword', 'agreement.doc');
     });
     var w = (new URLSearchParams(location.search).get('with') || '').split(','); B.forEach(function (x) { x.checked = w.indexOf(x.value) >= 0; }); draw();
+  }
+  // ---------- three decisions
+  var dc = $('#dec');
+  if (dc) {
+    var ST = $$('.st', dc), pick = [], tell = $('#dectell'), to = tell.getAttribute('href'), show = function (i) {
+      ST.forEach(function (x, k) { x.hidden = k !== i; }); var y = dc.getBoundingClientRect().top; if (y < 0) scrollTo(0, scrollY + y - 96); $('h3', ST[i]).focus({ preventScroll: true });
+      if (i === 3) tell.href = to + '&body=' + encodeURIComponent(pick.map(function (t, k) { return (k + 1) + '. ' + t; }).join('\n') + '\n\nI hesitated because:\n');
+    }, press = function (x, b) { $$('.opt button', x).forEach(function (y) { y.setAttribute('aria-pressed', y === b); }); $$('.res', x).forEach(function (r) { r.hidden = !b || r.dataset.r !== b.dataset.o; }); $('.nx', x).hidden = !b; };
+    ST.slice(0, 3).forEach(function (x, i) {
+      $$('.opt button', x).forEach(function (b) { b.addEventListener('click', function () { press(x, b); pick[i] = b.textContent; }); });
+      $('.nx button', x).addEventListener('click', function () { show(i + 1); });
+    });
+    $('#again').addEventListener('click', function () { ST.slice(0, 3).forEach(function (x) { press(x); }); pick = []; show(0); });
   }
   // ---------- three states
   var out = $('#out');
