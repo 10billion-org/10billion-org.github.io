@@ -1,7 +1,7 @@
-// The table with ten chairs, the 36 lines, the text builder, three states and the letter.
+// The table with ten chairs, the 36 lines, the text builder, three decisions and the letter.
 (function () {
   var $ = function (q, x) { return (x || document).querySelector(q); }, $$ = function (q, x) { return [].slice.call((x || document).querySelectorAll(q)); };
-  var base = /(^|\.)(github\.io|10billion\.org|localhost)$/.test(location.hostname) ? location.href.split(/[?#]/)[0].replace(/[^/]*$/, '') : 'https://10billion.org/', up = function (n) { return n.charAt(0).toUpperCase() + n.slice(1); };
+  var base = /(^|\.)(github\.io|10billion\.org)$/.test(location.hostname) ? location.href.split(/[?#]/)[0].replace(/[^/]*$/, '') : 'https://10billion.org/';
   function put(q) { try { history.replaceState(null, '', location.pathname + q); } catch (e) {} }
   function copy(text, b) {
     var old = b.dataset.old || (b.dataset.old = b.textContent), ok = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = old; }, 2200); };
@@ -88,21 +88,6 @@
       $('.nx button', x).addEventListener('click', function () { show(i + 1); });
     });
     $('#again').addEventListener('click', function () { ST.slice(0, 3).forEach(function (x) { press(x); }); pick = []; show(0); });
-  }
-  // ---------- three states
-  var out = $('#out');
-  if (out) {
-    var Z = [1, 2, 3].map(function (i) { return $('#s' + i); }), sh = $('#share3'), nm = function (s) { return s.value ? s.options[s.selectedIndex].text.replace(/^The /, 'the ') : ''; };
-    var day = new Date(Date.now() + 30 * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-    var draw3 = function (e) {
-      var N = Z.map(nm).filter(Boolean), same = N.length !== N.filter(function (x, i) { return N.indexOf(x) === i; }).length, t;
-      if (same) t = 'Please choose three different states.';
-      else if (N.length === 3) t = 'If ' + N[0] + ', ' + N[1] + ' and ' + N[2] + ' agree today, the agreement starts on ' + day + '. Other states can join on the same terms.';
-      else if (N.length === 2) t = up(N[0]) + ' and ' + N[1] + ' need one more.'; else if (N.length === 1) t = up(N[0]) + ' needs two more.'; else t = 'If three states agree today, the agreement starts on ' + day + '.';
-      out.textContent = t; sh.hidden = N.length !== 3 || same; if (e) put(N.length ? '?states=' + Z.map(function (s) { return s.value; }).filter(Boolean).join(',') : '');
-    };
-    var q = (new URLSearchParams(location.search).get('states') || '').split(','); Z.forEach(function (s, i) { if (q[i]) s.value = q[i]; s.addEventListener('change', draw3); }); draw3();
-    sh.addEventListener('click', function () { var N = Z.map(nm), t = up(N[0]) + ', ' + N[1] + ' and ' + N[2] + ' could start an agreement on early notice of AI accidents. Three states are enough.', u = location.href.split('#')[0] + '#three'; if (navigator.share) navigator.share({ text: t, url: u }).catch(function (e) { if (e.name !== 'AbortError') copy(t + ' ' + u, sh); }); else copy(t + ' ' + u, sh); });
   }
   // ---------- the letter
   var lt = $('#lt');
