@@ -8,6 +8,14 @@
     var by = function () { var a = document.createElement('textarea'); a.value = text; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try { if (document.execCommand('copy')) ok(); } catch (e) {} a.remove(); };
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, by); else by();
   }
+  function save(parts, type, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(parts, { type: type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  // ---------- the dates of 2027 as a calendar file. They do not block the day
+  var ics = $('#ics');
+  if (ics) ics.addEventListener('click', function () {
+    var esc = function (x) { return x.replace(/([\\,;])/g, '\\$1'); }, now = new Date().toISOString().replace(/[-:]|\.\d+/g, ''), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//10Billion//Dates 2027//EN', 'CALSCALE:GREGORIAN'];
+    $$('.cal li[data-a]').forEach(function (l) { L.push('BEGIN:VEVENT', 'UID:' + l.dataset.a + '-' + l.dataset.z + '@10billion.org', 'DTSTAMP:' + now, 'DTSTART;VALUE=DATE:' + l.dataset.a, 'DTEND;VALUE=DATE:' + l.dataset.z, 'SUMMARY:' + esc($('p', l).textContent), 'LOCATION:' + esc($('span', l).textContent), 'URL:https://10billion.org/drafts', 'TRANSP:TRANSPARENT', 'END:VEVENT'); });
+    save([L.concat('END:VCALENDAR', '').join('\r\n')], 'text/calendar;charset=utf-8', '10billion-2027.ics');
+  });
   // ---------- ten chairs
   var S = $('.seats');
   if (S) {
@@ -30,28 +38,32 @@
   // ---------- a text from tested parts
   var cl = $('#cl');
   if (cl) {
-    var D = JSON.parse($('#parts').textContent), B = $$('.pr input'), who = $('#who'), what = $('#what');
-    var on = function () { return D.parts.filter(function (p, i) { return B[i].checked; }); };
+    var D = JSON.parse($('#parts').textContent), B = $$('.pr input'), who = $('#who'), what = $('#what'), act = $('#act'), first = function () { return act.value.trim() ? 1 : 0; };
+    var on = function () { // two rules on the start would contradict each other, so one rule replaces them. Start and exit come last, as in a treaty
+      var P = D.parts.filter(function (p, i) { return B[i].checked; }), I = P.map(function (p) { return p.id; });
+      if (D.both.of.every(function (k) { return I.indexOf(k) >= 0; })) P = P.filter(function (p) { return D.both.of.indexOf(p.id) < 0; }).concat(D.both);
+      return P.map(function (p, i) { return [p, i]; }).sort(function (a, b) { return a[0].o - b[0].o || a[1] - b[1]; }).map(function (x) { return x[0]; });
+    };
     var draw = function () {
       var P = on(); $('#none').hidden = P.length > 0; cl.textContent = '';
       P.forEach(function (p) { var li = document.createElement('li'), a = document.createElement('p'), b = document.createElement('p'), u = document.createElement('a'); a.textContent = p.c; b.className = 'w'; b.textContent = 'It has worked: ' + p.w + ' But: ' + p.l + ' '; u.href = p.u; u.textContent = p.s; u.rel = 'noopener'; b.appendChild(u); li.appendChild(a); li.appendChild(b); cl.appendChild(li); });
       put(P.length ? '?with=' + P.map(function (p) { return p.id; }).join(',') : '');
     };
     var text = function () {
-      var t = 'An agreement\n'; if (who.value) t += '\nBetween: ' + who.value; if (what.value) t += '\nAbout: ' + what.value; t += '\n';
-      on().forEach(function (p, i) { t += '\n' + (i + 1) + '. ' + p.c + '\n   It has worked: ' + p.w + '\n   But: ' + p.l + '\n   Source: ' + p.u + '\n'; });
+      var t = 'An agreement\n'; if (who.value) t += '\nBetween: ' + who.value; if (what.value) t += '\nAbout: ' + what.value; t += '\n'; if (first()) t += '\n1. ' + act.value.trim() + '\n';
+      on().forEach(function (p, i) { t += '\n' + (i + 1 + first()) + '. ' + p.c + '\n   It has worked: ' + p.w + '\n   But: ' + p.l + '\n   Source: ' + p.u + '\n'; });
       return t + '\nA starting point for a talk. Before anyone signs, a lawyer has to read it.\nMade with ' + base + 'build\n';
     };
     B.forEach(function (b) { b.addEventListener('change', draw); });
-    $$('[data-pre]').forEach(function (b) { b.addEventListener('click', function () { var p = D.pre[+b.dataset.pre]; B.forEach(function (x) { x.checked = p.k.indexOf(x.value) >= 0; }); who.value = p.who; what.value = p.what; draw(); }); });
-    $('#reset').addEventListener('click', function () { B.forEach(function (x) { x.checked = false; }); who.value = what.value = ''; draw(); });
+    $$('[data-pre]').forEach(function (b) { b.addEventListener('click', function () { var p = D.pre[+b.dataset.pre]; B.forEach(function (x) { x.checked = p.k.indexOf(x.value) >= 0; }); who.value = p.who; what.value = p.what; act.value = p.act; draw(); }); });
+    $('#reset').addEventListener('click', function () { B.forEach(function (x) { x.checked = false; }); who.value = what.value = act.value = ''; draw(); });
     $('#copy').addEventListener('click', function () { copy(text(), this); });
     $('#word').addEventListener('click', function () {
       var esc = function (x) { return x.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }, h = '<html><head><meta charset="utf-8"></head><body style="font:12pt \'Times New Roman\'"><h1>An agreement</h1>';
-      if (who.value) h += '<p>Between: ' + esc(who.value) + '</p>'; if (what.value) h += '<p>About: ' + esc(what.value) + '</p>'; h += '<ol>';
+      if (who.value) h += '<p>Between: ' + esc(who.value) + '</p>'; if (what.value) h += '<p>About: ' + esc(what.value) + '</p>'; h += '<ol>'; if (first()) h += '<li><p>' + esc(act.value.trim()) + '</p></li>';
       on().forEach(function (p) { h += '<li><p>' + esc(p.c) + '</p><p style="font-size:10pt">It has worked: ' + esc(p.w) + ' But: ' + esc(p.l) + ' Source: ' + esc(p.u) + '</p></li>'; });
       h += '</ol><p style="font-size:10pt">A starting point for a talk. Before anyone signs, a lawyer has to read it. Made with 10billion.org</p></body></html>';
-      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + h], { type: 'application/msword' })); a.download = 'agreement.doc'; document.body.appendChild(a); a.click(); a.remove();
+      save(['\ufeff' + h], 'application/msword', 'agreement.doc');
     });
     var w = (new URLSearchParams(location.search).get('with') || '').split(','); B.forEach(function (x) { x.checked = w.indexOf(x.value) >= 0; }); draw();
   }
