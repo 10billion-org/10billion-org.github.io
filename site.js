@@ -62,6 +62,37 @@
   // children born since the page was opened. The United Nations expect about 132.6 million births in 2027.
   var born = $('#born'), t0 = Date.now(), fmt = new Intl.NumberFormat(root.lang || 'en');
   if (born) setInterval(function () { born.textContent = fmt.format(Math.floor((Date.now() - t0) / 1000 * 132.6e6 / 31556952)); }, 240);
+  // The ten chairs in the first picture speak. A thin line leads from the sentence to the chair under the pointer or the finger. The same sentences stand further down as links, so this layer stays silent for screen readers.
+  var hero = $('.hero'), seats = hero ? $$('.seatmap a', hero) : [];
+  if (seats.length) (function () {
+    var vo = document.createElement('p'), va = document.createElement('a'), vq = document.createElement('q'), I = [0, 1, 2].map(function () { return document.createElement('i'); }), on = null, by = '', tm;
+    vo.className = 'vo'; vo.setAttribute('aria-hidden', 'true'); va.tabIndex = -1; va.appendChild(vq); vo.appendChild(va); I.forEach(function (i) { vo.appendChild(i); }); hero.appendChild(vo);
+    function box(a) { return a.getBoundingClientRect(); }
+    function place() { // the sentence stands above all chairs. I: the shelf under it, the line down to the chair and its end
+      var h = box(hero), V = seats.filter(function (a) { return box(a).width > 0; }), a = V.filter(function (x) { return x.dataset.k === on; })[0]; if (!a) return;
+      var p = box($('circle', a)), t = Math.round(Math.min.apply(0, V.map(function (x) { return box(x).top; })) - h.top - Math.max(9, h.width * .014)); vo.style.top = t + 'px';
+      var v = box(vo), x = Math.round(p.left + p.width / 2 - v.left), y = Math.round(p.top + p.height / 2 - h.top - t), l = Math.min(0, x);
+      I[0].style.transform = 'translateX(' + l + 'px) scaleX(' + (Math.max(v.width, x) - l) / 100 + ')'; if (vo.classList.contains('new')) y = 0; I[1].style.transform = 'translateX(' + x + 'px) scaleY(' + y / 100 + ')'; I[2].style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    }
+    function put(t) { // one sentence on each line, if two lines are enough
+      var L = t.match(/[^.。।۔]+[.。।۔]+/g) || [t], n; vq.textContent = t; n = vq.offsetHeight; vq.textContent = L.map(function (x) { return x.trim(); }).join('\n'); if (vq.offsetHeight > Math.max(n, 2.6 * parseFloat(getComputedStyle(vq).lineHeight))) vq.textContent = t; return vq.offsetHeight;
+    }
+    function text(a) { return $('.ten5 a[href="' + a.getAttribute('href') + '"] q').textContent; }
+    function fit() { // smaller letters in languages with long sentences
+      var now = vq.textContent; vo.classList.remove('sm'); var line = parseFloat(getComputedStyle(vq).lineHeight); vo.classList.toggle('sm', seats.some(function (a) { return put(text(a)) > line * 2.6; })); if (now) put(now.replace(/\n/g, ' '));
+    }
+    function say(k) {
+      if (k === on) return; var first = on === null, a = seats.filter(function (x) { return x.dataset.k === k; })[0], show = function () { va.href = a.getAttribute('href'); put(text(a)); vo.classList.remove('off'); };
+      on = k; clearTimeout(tm); if (first) { fit(); show(); vo.classList.add('new'); place(); box(vo); vo.classList.remove('new'); } else { vo.classList.add('off'); tm = setTimeout(show, 160); } place(); hero.classList.add('on');
+    }
+    seats.forEach(function (a) {
+      a.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') say(a.dataset.k); });
+      a.addEventListener('click', function (e) { if (by === 'touch' && on !== a.dataset.k) { e.preventDefault(); say(a.dataset.k); } }); // on a phone, the first tap lets the chair speak. The second one opens its page
+    });
+    hero.addEventListener('pointerdown', function (e) { by = e.pointerType; }, true);
+    addEventListener('resize', function () { if (on !== null) { fit(); place(); } });
+    setTimeout(function () { if (on === null && window.scrollY < innerHeight / 2) say('3'); }, 1500); // the stool begins: "I trust none of them."
+  })();
   // parts that end on a date
   $$('[data-until]').forEach(function (x) { if (Date.now() > Date.parse(x.dataset.until)) { x.hidden = true; $$('[data-after]', x.closest('section')).forEach(function (a) { a.hidden = false; }); } });
 })();
