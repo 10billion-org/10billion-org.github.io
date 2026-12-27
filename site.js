@@ -63,5 +63,5 @@
   var born = $('#born'), t0 = Date.now(), fmt = new Intl.NumberFormat(root.lang || 'en');
   if (born) setInterval(function () { born.textContent = fmt.format(Math.floor((Date.now() - t0) / 1000 * 132.6e6 / 31556952)); }, 240);
   // parts that end on a date
-  $$('[data-until]').forEach(function (x) { if (Date.now() > Date.parse(x.dataset.until)) { x.hidden = true; var a = x.nextElementSibling; if (a && 'after' in a.dataset) a.hidden = false; } });
+  $$('[data-until]').forEach(function (x) { if (Date.now() > Date.parse(x.dataset.until)) { x.hidden = true; $$('[data-after]', x.closest('section')).forEach(function (a) { a.hidden = false; }); } });
 })();
