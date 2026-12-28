@@ -296,6 +296,16 @@ footer .all:has(.acc){columns:auto}.all>.acc{padding-bottom:0;border-bottom:1px 
 #propose>div:first-child{border-top:0}.steps5{counter-reset:s}.steps5 li{counter-increment:s;padding-inline-start:1.7em;position:relative}.steps5 li+li{margin-top:.7em}.steps5 li::before{content:counter(s);position:absolute;inset-inline-start:0;font:560 1.25rem/1.2 var(--h)}
 @media(max-width:620px){.part .map2 .eur,.part .map2 .bx{display:none}}
 @media screen{.js .ten5:not(.near) .ch{background-image:none}}
+.x_{position:relative;background:none!important;border:0!important;border-radius:0!important}.x_::before,.x_::after{content:"";position:absolute;left:-1px;right:-1px;top:calc(50% - 1.25px);height:2.5px;background:var(--ink);transform:rotate(45deg)}.x_::after{transform:rotate(-45deg)}
+.lg6{display:flex;flex-wrap:wrap;gap:.2em 2em;margin-top:1.3em}.lg6 .f{background:var(--ink)!important;border-color:var(--ink)}.lg6+.mx{margin-top:1em}
+.six6 .gr th{padding:1.7em 0 .55em;font:600 1.375rem/1.2 var(--h);border-bottom:1.5px solid var(--ink)!important}.six6 thead+tbody .gr th{padding-top:1em}.six6 thead th,.six6 thead td{border-bottom:0}
+.v6{margin-top:clamp(32px,4vw,56px)}.v6 p+p{margin-top:.7em}
+@media(max-width:760px){.six6 tbody{border-top:0}.six6 tbody .gr{padding:0;border:0}.six6 tbody .gr th{font-size:1.5rem;padding:1.4em 0 .5em}}
+#organisations h3{margin-top:clamp(40px,4.5vw,64px)}#organisations h2+h3{margin-top:clamp(20px,2.4vw,34px)}
+@media(min-width:1000px){.read4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:621px) and (max-width:999px){.read4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.six6 .gr>*{vertical-align:bottom}.six6 .hd_{padding:1.7em .5em .62em;font-weight:680;line-height:1.2;border-bottom:1.5px solid var(--ink)!important}
+@media(max-width:760px){.six6 tbody .hd_{display:none}}
 @font-face{font-family:"H-zh";src:url("type-zh-h.woff2") format("woff2");font-weight:600;font-display:swap}
 html[lang=zh]{--f:"Source Sans","PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,-apple-system,"Segoe UI","Noto Sans",sans-serif;--h:"Newsreader","H-zh",Georgia,"Noto Serif",serif}
 @font-face{font-family:"H-ja";src:url("type-ja-h.woff2") format("woff2");font-weight:600;font-display:swap}
