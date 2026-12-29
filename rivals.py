@@ -5,7 +5,8 @@ Armstrong, Bostrom and Shulman (Racing to the Precipice, AI & Society, 2016).
 10Billion has added a promise and checks.
 
   n   number of rivals
-  c   skill of a rival, any number between 0 and 1 with the same chance. Only the rival knows it.
+  c   skill of a rival, any number between 0 and 1 with the same chance. No one knows it before
+      the race, not even the rival itself. Only the last function, tempted, changes this.
   s   how careful a rival is, between 0 and 1
   e   how bad it is to come second. With e = 1, it is as bad as a disaster.
 
@@ -53,6 +54,17 @@ def play(n, e, d, p, rounds=400000, seed=1):
     return total / rounds
 
 
+def tempted(n, p, e=1, steps=10000):
+    """Share of rivals that gain from a shortcut although cheaters are caught with the chance p.
+    Here, each rival knows its own skill c before it decides. All others are fully careful."""
+    total = 0
+    for i in range(steps):
+        c = (i + 0.5) / steps
+        d = max(0, min(1 - c, ((n - 1) * e - c) / n))  # the best shortcut for this skill
+        total += (1 - p) * (c + d) ** (n - 1) * (e - d) > e * c ** (n - 1)
+    return total / steps
+
+
 if __name__ == '__main__':
     for e in (1, 0.5, 0.25):
         print(f'\nComing second is {e} times as bad as a disaster')
@@ -60,3 +72,7 @@ if __name__ == '__main__':
         for n in (2, 3, 4, 5, 10):
             p = caught(n, e)
             print(f'{n:6}{danger(n, e):28.0%}{p:33.0%}{play(n, e, 0, p):21.3f}{play(n, e, shortcut(n, e), p):10.3f}')
+    print('\nEach rival knows its own skill. Coming second is as bad as a disaster')
+    print('rivals   still gain from a shortcut if 25, 50, 75 or 90 per cent of cheaters are caught')
+    for n in (2, 3, 5):
+        print(f'{n:6}' + ''.join(f'{tempted(n, p):10.0%}' for p in (0.25, 0.5, 0.75, 0.9)))
