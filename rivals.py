@@ -9,6 +9,8 @@ Armstrong, Bostrom and Shulman (Racing to the Precipice, AI & Society, 2016).
       the race, not even the rival itself. Only the last function, tempted, changes this.
   s   how careful a rival is, between 0 and 1
   e   how bad it is to come second. With e = 1, it is as bad as a disaster.
+  p   chance that a cheater is caught before the end. Then it can no longer win. In the main case,
+      it still gets as much as everyone who comes second.
 
 The speed of a rival is c + 1 - s. The fastest one wins.
 With the chance 1 - s of the winner, a disaster follows. Then everyone gets 0.
@@ -34,22 +36,24 @@ def shortcut(n, e, steps=10000):
     return max((k / steps for k in range(steps + 1)), key=lambda d: win(d, n) * (e - d))
 
 
-def caught(n, e):
-    """Share of cheaters that have to be caught before the end, so that cheating does not pay off."""
+def caught(n, e, share=True):
+    """Share of cheaters that have to be caught before the end, so that cheating does not pay off.
+    share: a cheater that is caught gets 1 - e like everyone who comes second. If not, it gets 0."""
     d = shortcut(n, e)
-    return max(0, 1 - (e / n) / (win(d, n) * (e - d)))
+    rest = 0 if share else 1 - e
+    return max(0, 1 - (rest + e / n) / (rest + win(d, n) * (e - d)))
 
 
-def play(n, e, d, p, rounds=400000, seed=1):
+def play(n, e, d, p, share=True, rounds=400000, seed=1):
     """Average result of a rival with the shortcut d if cheaters are caught with the chance p."""
     r = random.Random(seed)
     total = 0
     for _ in range(rounds):
-        first = d == 0 or r.random() >= p  # a cheater that is caught leaves the race
-        fast = first and r.random() + d > max(r.random() for _ in range(n - 1))
-        if not fast:
+        if d > 0 and r.random() < p:  # caught: it can no longer win
+            total += 1 - e if share else 0
+        elif r.random() + d <= max(r.random() for _ in range(n - 1)):  # another rival is faster
             total += 1 - e
-        elif r.random() >= d:
+        elif r.random() >= d:  # it wins and there is no disaster
             total += 1
     return total / rounds
 
@@ -68,10 +72,14 @@ def tempted(n, p, e=1, steps=10000):
 if __name__ == '__main__':
     for e in (1, 0.5, 0.25):
         print(f'\nComing second is {e} times as bad as a disaster')
-        print('rivals   disaster without an agreement   cheaters that have to be caught   keep the promise   cheat')
+        print('rivals   disaster without an agreement   cheaters that have to be caught   keep the agreement   cheat')
         for n in (2, 3, 4, 5, 10):
             p = caught(n, e)
             print(f'{n:6}{danger(n, e):28.0%}{p:33.0%}{play(n, e, 0, p):21.3f}{play(n, e, shortcut(n, e), p):10.3f}')
+    print('\nCheaters that have to be caught if a cheater that is caught gets nothing, coming second is half as bad as a disaster')
+    for n in (2, 3, 4, 5, 10):
+        p = caught(n, 0.5, share=False)
+        print(f'{n:6}{p:10.1%}{play(n, 0.5, 0, p, False):10.3f}{play(n, 0.5, shortcut(n, 0.5), p, False):10.3f}')
     print('\nEach rival knows its own skill. Coming second is as bad as a disaster')
     print('rivals   still gain from a shortcut if 25, 50, 75 or 90 per cent of cheaters are caught')
     for n in (2, 3, 5):
