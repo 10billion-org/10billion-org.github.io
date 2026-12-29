@@ -2,7 +2,7 @@
 
 Several rivals race for a powerful technology. The race follows a model by
 Armstrong, Bostrom and Shulman (Racing to the Precipice, AI & Society, 2016).
-10Billion has added a promise and checks.
+10Billion has added an agreement and checks.
 
   n   number of rivals
   c   skill of a rival, any number between 0 and 1 with the same chance. No one knows it before
