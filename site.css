@@ -466,6 +466,7 @@ html:is([lang=zh],[lang=ja],[lang=ko],[lang=hi],[lang=bn],[lang=ar],[lang=ur],[l
 .text .fold+.fold{margin-top:0;border-top:0}.open_>p:first-child{margin-top:.7em}
 .btn.way{position:fixed;z-index:9;inset-inline:0;bottom:max(16px,env(safe-area-inset-bottom));margin-inline:auto;width:max-content;max-width:calc(100% - 40px);border-color:var(--bg);padding-inline-end:2.9em;text-align:start}.btn.way[hidden]{display:none}.btn.way:after{content:"";position:absolute;inset-inline-end:1.35em;top:50%;width:.55em;height:.55em;border:solid;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}.btn.way.up:after{transform:translateY(-20%) rotate(225deg)}
 @media print{.btn.way{display:none}}
+@media(forced-colors:active){main [aria-pressed=true],main [aria-selected=true],main [aria-current=true]{outline:3px solid Highlight;outline-offset:-1px}}
 @font-face{font-family:"H-zh";src:url("type-zh-h.woff2") format("woff2");font-weight:600;font-display:swap}
 html[lang=zh]{--f:"Source Sans","PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,-apple-system,"Segoe UI","Noto Sans",sans-serif;--h:"Newsreader","H-zh",Georgia,"Noto Serif",serif}
 @font-face{font-family:"H-ja";src:url("type-ja-h.woff2") format("woff2");font-weight:600;font-display:swap}
