@@ -479,6 +479,7 @@ html[lang=zh] main :is(h1,h2,h3,summary),html[lang=ja] main :is(h1,h2,h3,summary
 .fold.over .bf{display:none}
 html[lang=ur] main :is(p,li,dd,dt,td,th,q,figcaption,blockquote,label,small,.tt,.lb){line-height:1.95!important}html[lang=ur] main :is(h1,h2,h3,h4,summary){line-height:1.9!important}html[lang=ur] main :is(.btn,.chip,button,select){line-height:1.8!important}html[lang=ur] main :is(p,li,dd,dt,td,th) :is(b,strong,em,span,a,small){line-height:inherit!important}
 @media(min-width:1001px) and (max-width:1279px){html:not([lang=en-GB]) .hero .bt{max-width:22em}}
+html[lang=ur] main select:not(#_){font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Arabic","Noto Sans",sans-serif!important;font-size:1.125rem!important;font-weight:600!important;line-height:1.5!important;letter-spacing:0!important}
 @font-face{font-family:"H-zh";src:url("type-zh-h.woff2") format("woff2");font-weight:600;font-display:swap}
 html[lang=zh]{--f:"Source Sans","PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,-apple-system,"Segoe UI","Noto Sans",sans-serif;--h:"Newsreader","H-zh",Georgia,"Noto Serif",serif}
 @font-face{font-family:"H-ja";src:url("type-ja-h.woff2") format("woff2");font-weight:600;font-display:swap}
