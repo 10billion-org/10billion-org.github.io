@@ -1,4 +1,4 @@
-"""What keeps rivals careful? The model of 10Billion, https://10billion.org/research
+"""What makes rivals keep an agreement? The model of 10Billion, https://10billion.org/research
 
 Several rivals race for a powerful technology. The race follows a model by
 Armstrong, Bostrom and Shulman (Racing to the Precipice, AI & Society, 2016).
