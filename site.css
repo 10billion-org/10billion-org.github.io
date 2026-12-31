@@ -476,6 +476,7 @@ html[lang=ar]{quotes:"«" "»" "“" "”"}
 html[lang=zh] main :is(h1,h2,h3,summary){word-break:keep-all;overflow-wrap:anywhere}
 [dir=rtl] .sub .more:not(.less){-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 3.4rem),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 3.4rem),transparent)}[dir=rtl] .sub .less:not(.more){-webkit-mask-image:linear-gradient(270deg,transparent,#000 3.4rem);mask-image:linear-gradient(270deg,transparent,#000 3.4rem)}
 @media(max-width:360px){html[lang=ru] .proj>ul h2{font-size:1.18rem}html[lang=ru] .facts div{grid-template-columns:minmax(0,1fr);gap:.1em}}
+.fold.over .bf{display:none}
 @font-face{font-family:"H-zh";src:url("type-zh-h.woff2") format("woff2");font-weight:600;font-display:swap}
 html[lang=zh]{--f:"Source Sans","PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,-apple-system,"Segoe UI","Noto Sans",sans-serif;--h:"Newsreader","H-zh",Georgia,"Noto Serif",serif}
 @font-face{font-family:"H-ja";src:url("type-ja-h.woff2") format("woff2");font-weight:600;font-display:swap}
