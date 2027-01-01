@@ -16,8 +16,11 @@ The speed of a rival is c + 1 - s. The fastest one wins.
 With the chance 1 - s of the winner, a disaster follows. Then everyone gets 0.
 After a safe race, the winner gets 1 and the others get 1 - e.
 
+The chart on the page shows a minimum out of 100 cheaters. So it rounds up: 8.144 per cent becomes 9.
+
 Run it with: python3 rivals.py
 """
+import math
 import random
 
 
@@ -42,6 +45,11 @@ def caught(n, e, share=True):
     d = shortcut(n, e)
     rest = 0 if share else 1 - e
     return max(0, 1 - (rest + e / n) / (rest + win(d, n) * (e - d)))
+
+
+def out_of_100(p):
+    """The smallest whole number of 100 cheaters that is enough."""
+    return math.ceil(round(100 * p, 6))
 
 
 def play(n, e, d, p, share=True, rounds=400000, seed=1):
@@ -72,14 +80,17 @@ def tempted(n, p, e=1, steps=10000):
 if __name__ == '__main__':
     for e in (1, 0.5, 0.25):
         print(f'\nComing second is {e} times as bad as a disaster')
-        print('rivals   disaster without an agreement   cheaters that have to be caught   keep the agreement   cheat')
+        print('rivals   disaster without an agreement   cheaters to catch, in per cent   at least, out of 100   result with the agreement   result of a cheater')
         for n in (2, 3, 4, 5, 10):
-            p = caught(n, e)
-            print(f'{n:6}{danger(n, e):28.0%}{p:33.0%}{play(n, e, 0, p):21.3f}{play(n, e, shortcut(n, e), p):10.3f}')
-    print('\nCheaters that have to be caught if a cheater that is caught gets nothing, coming second is half as bad as a disaster')
+            p, d = caught(n, e), shortcut(n, e)
+            line = f'{n:6}{danger(n, e):32.0%}{100 * p:33.3f}{out_of_100(p):23}{play(n, e, 0, p):28.3f}'
+            print(line + (f'{play(n, e, d, p):22.3f}' if d else '   no shortcut pays off, even without checks'))
+    print('\nThe same if a cheater that is caught gets nothing. Coming second is half as bad as a disaster')
+    print('rivals   cheaters to catch, in per cent   at least, out of 100   result with the agreement   result of a cheater')
     for n in (2, 3, 4, 5, 10):
-        p = caught(n, 0.5, share=False)
-        print(f'{n:6}{p:10.1%}{play(n, 0.5, 0, p, False):10.3f}{play(n, 0.5, shortcut(n, 0.5), p, False):10.3f}')
+        p, d = caught(n, 0.5, share=False), shortcut(n, 0.5)
+        line = f'{n:6}{100 * p:33.3f}{out_of_100(p):23}{play(n, 0.5, 0, p, False):28.3f}'
+        print(line + (f'{play(n, 0.5, d, p, False):22.3f}' if d else '   no shortcut pays off, even without checks'))
     print('\nEach rival knows its own skill. Coming second is as bad as a disaster')
     print('rivals   still gain from a shortcut if 25, 50, 75 or 90 per cent of cheaters are caught')
     for n in (2, 3, 5):
