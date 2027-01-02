@@ -43,7 +43,7 @@ main>section{margin-top:var(--gap)}main>.hero{margin-top:0}
 [data-mode=light] .hero picture.n,[data-mode=dark] .hero picture.d{display:none}
 .hero .tx{position:relative;max-width:1440px;margin-inline:auto;padding-inline:var(--pad);padding-top:clamp(112px,15.2vh,150px)}
 .hero h1{max-width:9.6em}.lead{font-size:clamp(1.2rem,1.52vw,1.42rem);line-height:1.42;max-width:23em;margin-top:1.15em}.bt{display:flex;flex-wrap:wrap;gap:12px;margin-top:1.7em}
-.cap{position:absolute;bottom:clamp(20px,3.4vh,34px);inset-inline-start:max(var(--pad),calc((100vw - 1440px)/2 + var(--pad)));max-width:25em;font-size:1.0625rem;line-height:1.4}
+.cap{position:absolute;bottom:clamp(20px,3.4vh,34px);inset-inline-start:max(var(--pad),calc((100vw - 1440px)/2 + var(--pad)));max-width:25em;font-size:1.0625rem;line-height:1.4}.cap a{color:inherit;text-underline-offset:.2em}
 [dir=rtl] :is(.hero picture,.seatmap){transform:scaleX(-1)}
 .seatmap{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;z-index:1}.seatmap a{pointer-events:auto;-webkit-tap-highlight-color:transparent;outline:0}.seatmap :is(path,circle){fill:transparent}.seatmap.s{display:none}
 .vo{position:absolute;z-index:1;inset-inline:62% var(--pad);transform:translateY(-100%);padding-bottom:.6em;font:540 clamp(1.4rem,1.95vw,1.9rem)/1.2 var(--h);letter-spacing:-.012em;text-wrap:balance;opacity:0;transition:opacity .5s;pointer-events:none}.on .vo{opacity:1}
